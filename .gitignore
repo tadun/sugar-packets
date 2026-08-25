@@ -7,8 +7,11 @@ venv/
 .venv/
 
 # Project secrets — NEVER COMMIT
-config/credentials.json
-config/config.yaml
+**/credentials.json
+**/config.yaml
+
+# Embeddings cache — large binary files
+sugar_packets/data/
 
 # Photos — stored in Google Drive, not git
 photos/raw/*

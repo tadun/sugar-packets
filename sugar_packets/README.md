@@ -16,8 +16,8 @@ A pipeline for cataloguing, deduplicating, and visually searching a physical sug
 | Cycle | Status | Scope |
 |-------|--------|-------|
 | **1 — Foundation** | ✅ Done | Google Sheets schema · bulk ingestion pipeline · DSLR shooting guide |
-| **2 — Deduplication & Sorting** | 🔜 Next | CLIP-based duplicate detection · sort by shape / type / country / A–Z |
-| **3 — Mobile Recognition** | 🔜 Planned | FastAPI server · Gemini 2.0 Flash · iOS Shortcut |
+| **2 — Deduplication & Sorting** | ✅ Done | CLIP-based duplicate detection · sort by shape / type / country / A–Z |
+| **3 — Mobile Recognition** | 🔜 Next | FastAPI server · Gemini 2.0 Flash · iOS Shortcut |
 
 ## Tech Stack
 
@@ -198,11 +198,40 @@ sugar_packets/
 
 ---
 
-## Coming in Cycle 2
+---
 
-- `scripts/deduplicate.py` — CLIP embeddings to flag visually similar pairs, then interactive review
-- `scripts/sort_collection.py` — re-orders the sheet by Shape → Sugar Type → Country → Brand (A–Z)
-- OpenCV-assisted auto-cropping of individual packets from group DSLR shots
+## Deduplication
+
+Uses CLIP (local, free) to generate image embeddings and find visually similar pairs.
+Embeddings are cached in `data/` after the first run so subsequent runs are instant.
+
+```bash
+# First run — downloads CLIP model (~340 MB), then embeds all packet photos
+python scripts/deduplicate.py
+
+# Lower the threshold to catch more candidates (default: 0.92)
+python scripts/deduplicate.py --threshold 0.88
+
+# Rebuild the embedding cache after adding new packets
+python scripts/deduplicate.py --rebuild-cache
+```
+
+For each flagged pair the script prints both packets' metadata and prompts:
+- `y` — mark packet B as `duplicate` in the sheet
+- `n` — skip this pair
+- `s` — stop the review session
+
+## Sorting
+
+Re-orders all rows in the sheet by **Shape → Sugar Type → Country → Brand (A–Z)**.
+
+```bash
+python scripts/sort_collection.py
+```
+
+Safe to re-run at any time — the header row is never touched.
+
+---
 
 ## Coming in Cycle 3
 

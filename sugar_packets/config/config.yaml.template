@@ -10,7 +10,7 @@ google:
 
   # Google Drive folder ID — copy from the folder URL:
   # https://drive.google.com/drive/folders/<FOLDER_ID_HERE>
-  drive_folder_id: ""
+  drive_folder_id: "1be5Y5mSmPm87Nil0u9spjeEiIuz3s4LA"
 
 collection:
   photos_dir: photos/processed   # individual crops + metadata.csv sessions
