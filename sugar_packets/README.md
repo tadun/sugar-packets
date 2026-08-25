@@ -1,0 +1,211 @@
+# Sugar Packet Collection
+
+A pipeline for cataloguing, deduplicating, and visually searching a physical sugar packet collection (~3,000 packets).
+
+## Collection Stats
+
+| | |
+|---|---|
+| Total packets | ~3,000 |
+| Database | Google Sheets |
+| Photo storage | Google Drive |
+| Started | 2026 |
+
+## Roadmap
+
+| Cycle | Status | Scope |
+|-------|--------|-------|
+| **1 — Foundation** | ✅ Done | Google Sheets schema · bulk ingestion pipeline · DSLR shooting guide |
+| **2 — Deduplication & Sorting** | 🔜 Next | CLIP-based duplicate detection · sort by shape / type / country / A–Z |
+| **3 — Mobile Recognition** | 🔜 Planned | FastAPI server · Gemini 2.0 Flash · iOS Shortcut |
+
+## Tech Stack
+
+| Tool | Purpose |
+|------|---------|
+| Python 3.11+ | All scripting |
+| gspread | Google Sheets read / write |
+| Google Drive API | Photo storage |
+| open-clip-torch | Local image embeddings for deduplication (Cycle 2) |
+| Gemini 2.0 Flash | Free-tier mobile packet recognition (Cycle 3) |
+| FastAPI | Mobile lookup server (Cycle 3) |
+
+---
+
+## Setup
+
+### 1. Prerequisites
+
+- Python 3.11+
+- A Google account
+- A Google Cloud project with **Google Sheets API** and **Google Drive API** enabled
+
+### 2. Python environment
+
+```bash
+cd sugar_packets
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+### 3. Google API credentials
+
+1. Go to [Google Cloud Console](https://console.cloud.google.com) → IAM & Admin → Service Accounts
+2. Create a new service account and download its JSON key
+3. Save the key as `config/credentials.json` — **this file is gitignored, never commit it**
+4. Enable **Google Sheets API** and **Google Drive API** for the project
+5. In Google Drive, create a folder for packet photos and share it with the service account email (Editor access)
+
+### 4. Configuration
+
+```bash
+cp config/config.yaml.template config/config.yaml
+```
+
+Fill in `config/config.yaml`:
+
+| Key | What to put |
+|-----|-------------|
+| `credentials_file` | `config/credentials.json` |
+| `sheet_name` | Name for the new sheet, e.g. `Sugar Packet Collection` |
+| `drive_folder_id` | ID from the Drive folder URL: `.../folders/<ID>` |
+
+### 5. Initialise the Google Sheet
+
+```bash
+python scripts/setup_sheets.py
+```
+
+The script creates the sheet, writes the header row, freezes it, and prints the `sheet_id`. Copy that ID into `config/config.yaml → google.sheet_id`.
+
+---
+
+## Database Schema
+
+| Column | Type | Notes |
+|--------|------|-------|
+| ID | string | 8-char UUID, auto-generated |
+| Brand | string | e.g. `Domino`, `Tate & Lyle` |
+| Country | string | e.g. `USA`, `United Kingdom` |
+| Sugar Type | enum | `white` · `brown` · `raw` · `sweetener` · `other` |
+| Shape | enum | `rectangle` · `square` · `tube` · `pillow` · `sachet` · `other` |
+| Year Acquired | integer | 4-digit year |
+| Front Photo URL | URL | Google Drive public view link |
+| Back Photo URL | URL | Google Drive public view link |
+| Notes | string | Free text |
+| Status | enum | `active` · `duplicate` |
+| Date Added | date | ISO-8601 |
+
+---
+
+## Ingesting Packets
+
+### 1. Prepare a session folder
+
+Organise each DSLR shoot as a numbered session under `photos/processed/`:
+
+```
+photos/processed/session_001/
+  metadata.csv          ← one row per packet
+  session_001_01_F.jpg  ← front photo
+  session_001_01_B.jpg  ← back photo
+  session_001_02_F.jpg
+  session_001_02_B.jpg
+  ...
+```
+
+**`metadata.csv` columns:** `filename_prefix, brand, country, sugar_type, shape, year, notes`
+
+See [docs/metadata_template.csv](docs/metadata_template.csv) for a worked example.
+
+### 2. Run ingest
+
+```bash
+python scripts/ingest.py photos/processed/session_001
+```
+
+Each packet's photos are uploaded to Google Drive and a new row is appended to the sheet. Progress is shown per packet. Missing photos are warned and skipped.
+
+---
+
+## DSLR Shooting Guide
+
+### Equipment
+
+- DSLR or mirrorless on a **copy stand** or tripod at a fixed height
+- Neutral **grey or white foam board** background (A2 / A1 size)
+- Diffused overhead lighting — avoid shadows and reflections on glossy packets
+- A **colour + scale reference card** in the top-left corner of the first frame per session
+
+### Batch workflow
+
+1. Lay **20–24 packets** face-up in a labelled grid on the board
+2. Place a numbered session card in frame (e.g. `Session 001`)
+3. Shoot **all fronts** in one overhead frame
+4. Flip all packets in place — maintain grid positions exactly
+5. Shoot **all backs**
+6. Transfer files to `photos/raw/session_XXX/`
+7. Crop individual packets into `photos/processed/session_XXX/`
+8. Fill in `metadata.csv` for that session
+9. Run `python scripts/ingest.py photos/processed/session_XXX`
+
+**Estimated time at 20 packets per session:**
+
+| | |
+|---|---|
+| Sessions needed | ~150 |
+| Time per session | ~10–15 min (shoot + transfer + metadata) |
+| Total | ~25–35 hours across multiple sittings |
+
+### Group shot vs. individual crops
+
+- **Fast start:** ingest the full group shot as the `Front Photo URL` and note the grid position in `Notes` (e.g. `row 2 col 3`). Automated individual cropping will be added in Cycle 2.
+- **Best quality:** crop each packet individually before ingesting — provides clean per-packet thumbnails.
+
+### File naming convention
+
+```
+{session}_{position}_F.jpg    ← front
+{session}_{position}_B.jpg    ← back
+
+Examples:
+  session_001_01_F.jpg
+  session_001_01_B.jpg
+  session_012_24_F.jpg
+```
+
+---
+
+## Project Structure
+
+```
+sugar_packets/
+├── config/
+│   ├── config.yaml.template   ← copy to config.yaml and fill in credentials
+│   └── credentials.json       ← gitignored — add your own service account key
+├── docs/
+│   └── metadata_template.csv
+├── photos/
+│   ├── raw/                   ← gitignored — original DSLR group shots
+│   └── processed/             ← gitignored — individual crops + metadata.csv per session
+├── scripts/
+│   ├── utils.py               ← shared config + auth helpers
+│   ├── setup_sheets.py        ← one-time sheet initialisation
+│   └── ingest.py              ← bulk ingest a session folder
+└── requirements.txt
+```
+
+---
+
+## Coming in Cycle 2
+
+- `scripts/deduplicate.py` — CLIP embeddings to flag visually similar pairs, then interactive review
+- `scripts/sort_collection.py` — re-orders the sheet by Shape → Sugar Type → Country → Brand (A–Z)
+- OpenCV-assisted auto-cropping of individual packets from group DSLR shots
+
+## Coming in Cycle 3
+
+- `api/main.py` — FastAPI server: accepts a phone photo, queries Gemini 2.0 Flash, searches the sheet
+- iOS Shortcut — one-tap "do I have this?" from the iPhone camera
+- Hosting guide (local Mac · fly.io free tier)

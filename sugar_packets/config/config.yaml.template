@@ -1,0 +1,17 @@
+google:
+  # Path to your Google service account JSON key — download from Google Cloud Console
+  credentials_file: config/credentials.json
+
+  # Name for the Google Sheet (created by setup_sheets.py)
+  sheet_name: "Sugar Packet Collection"
+
+  # Filled in after running setup_sheets.py
+  sheet_id: ""
+
+  # Google Drive folder ID — copy from the folder URL:
+  # https://drive.google.com/drive/folders/<FOLDER_ID_HERE>
+  drive_folder_id: ""
+
+collection:
+  photos_dir: photos/processed   # individual crops + metadata.csv sessions
+  raw_dir: photos/raw            # original DSLR group shots

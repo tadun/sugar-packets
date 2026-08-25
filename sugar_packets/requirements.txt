@@ -1,0 +1,19 @@
+# Cycle 1 — core ingestion
+gspread>=6.1
+google-auth>=2.29
+google-api-python-client>=2.127
+google-auth-httplib2>=0.2
+PyYAML>=6.0
+tqdm>=4.66
+Pillow>=10.3
+
+# Cycle 2 — deduplication (uncomment when needed)
+# open-clip-torch>=2.26
+# numpy>=1.26
+# pandas>=2.2
+# opencv-python>=4.9
+
+# Cycle 3 — mobile API (uncomment when needed)
+# fastapi>=0.111
+# uvicorn[standard]>=0.29
+# google-generativeai>=0.5

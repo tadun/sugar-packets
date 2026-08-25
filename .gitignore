@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.env
+venv/
+.venv/
+
+# Project secrets — NEVER COMMIT
+config/credentials.json
+config/config.yaml
+
+# Photos — stored in Google Drive, not git
+photos/raw/*
+photos/processed/*
+!photos/raw/.gitkeep
+!photos/processed/.gitkeep
+
+# macOS
+.DS_Store
+Thumbs.db
