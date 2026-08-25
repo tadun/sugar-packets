@@ -5,7 +5,7 @@ A pipeline for cataloguing, deduplicating, and visually searching a physical sug
 ## Collection Stats
 
 | | |
-|---|---|
+| --- | --- |
 | Total packets | ~3,000 |
 | Database | Google Sheets |
 | Photo storage | Google Drive |
@@ -14,7 +14,7 @@ A pipeline for cataloguing, deduplicating, and visually searching a physical sug
 ## Roadmap
 
 | Cycle | Status | Scope |
-|-------|--------|-------|
+| ------- | -------- | ------- |
 | **1 — Foundation** | ✅ Done | Google Sheets schema · bulk ingestion pipeline · DSLR shooting guide |
 | **2 — Deduplication & Sorting** | ✅ Done | CLIP-based duplicate detection · sort by shape / type / country / A–Z |
 | **3 — Mobile Recognition** | 🔜 Next | FastAPI server · Gemini 2.0 Flash · iOS Shortcut |
@@ -22,7 +22,7 @@ A pipeline for cataloguing, deduplicating, and visually searching a physical sug
 ## Tech Stack
 
 | Tool | Purpose |
-|------|---------|
+| ------ | --------- |
 | Python 3.11+ | All scripting |
 | gspread | Google Sheets read / write |
 | Google Drive API | Photo storage |
@@ -66,7 +66,7 @@ cp config/config.yaml.template config/config.yaml
 Fill in `config/config.yaml`:
 
 | Key | What to put |
-|-----|-------------|
+| ----- | ------------- |
 | `credentials_file` | `config/credentials.json` |
 | `sheet_name` | Name for the new sheet, e.g. `Sugar Packet Collection` |
 | `drive_folder_id` | ID from the Drive folder URL: `.../folders/<ID>` |
@@ -84,7 +84,7 @@ The script creates the sheet, writes the header row, freezes it, and prints the 
 ## Database Schema
 
 | Column | Type | Notes |
-|--------|------|-------|
+| -------- | ------ | ------- |
 | ID | string | 8-char UUID, auto-generated |
 | Brand | string | e.g. `Domino`, `Tate & Lyle` |
 | Country | string | e.g. `USA`, `United Kingdom` |
@@ -105,7 +105,7 @@ The script creates the sheet, writes the header row, freezes it, and prints the 
 
 Organise each DSLR shoot as a numbered session under `photos/processed/`:
 
-```
+```text
 photos/processed/session_001/
   metadata.csv          ← one row per packet
   session_001_01_F.jpg  ← front photo
@@ -153,7 +153,7 @@ Each packet's photos are uploaded to Google Drive and a new row is appended to t
 **Estimated time at 20 packets per session:**
 
 | | |
-|---|---|
+| --- | --- |
 | Sessions needed | ~150 |
 | Time per session | ~10–15 min (shoot + transfer + metadata) |
 | Total | ~25–35 hours across multiple sittings |
@@ -165,7 +165,7 @@ Each packet's photos are uploaded to Google Drive and a new row is appended to t
 
 ### File naming convention
 
-```
+```text
 {session}_{position}_F.jpg    ← front
 {session}_{position}_B.jpg    ← back
 
@@ -179,7 +179,7 @@ Examples:
 
 ## Project Structure
 
-```
+```text
 sugar_packets/
 ├── config/
 │   ├── config.yaml.template   ← copy to config.yaml and fill in credentials
@@ -195,8 +195,6 @@ sugar_packets/
 │   └── ingest.py              ← bulk ingest a session folder
 └── requirements.txt
 ```
-
----
 
 ---
 
@@ -217,6 +215,7 @@ python scripts/deduplicate.py --rebuild-cache
 ```
 
 For each flagged pair the script prints both packets' metadata and prompts:
+
 - `y` — mark packet B as `duplicate` in the sheet
 - `n` — skip this pair
 - `s` — stop the review session

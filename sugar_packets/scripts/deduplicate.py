@@ -95,8 +95,8 @@ def main() -> None:
         model, preprocess = _load_clip()
         emb_list, index = [], []
 
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp = Path(tmp)
+        with tempfile.TemporaryDirectory() as tmp_str:
+            tmp = Path(tmp_str)
             for row in tqdm(active, desc="Embedding packets"):
                 url = row.get("Front Photo URL", "")
                 if not url or "/d/" not in url:
