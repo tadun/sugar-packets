@@ -15,17 +15,16 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+import open_clip  # type: ignore
 import torch
-import open_clip
 from PIL import Image
 from tqdm import tqdm
 
 sys.path.insert(0, str(Path(__file__).parent))
-from utils import load_config, get_credentials
-
 import gspread
-from googleapiclient.discovery import build
-from googleapiclient.http import MediaIoBaseDownload
+from googleapiclient.discovery import build  # type: ignore
+from googleapiclient.http import MediaIoBaseDownload  # type: ignore
+from utils import get_credentials, load_config
 
 DATA_DIR = Path(__file__).parent.parent / "data"
 EMBEDDINGS_FILE = DATA_DIR / "embeddings.npy"
@@ -83,7 +82,7 @@ def main() -> None:
     ws = gc.open_by_key(g["sheet_id"]).sheet1
 
     records = ws.get_all_records()
-    active = [r for r in records if r.get("Status", "").lower() == "active"]
+    active = [r for r in records if str(r.get("Status", "")).lower() == "active"]
     print(f"Loaded {len(active)} active packets.")
 
     DATA_DIR.mkdir(exist_ok=True)
@@ -98,7 +97,7 @@ def main() -> None:
         with tempfile.TemporaryDirectory() as tmp_str:
             tmp = Path(tmp_str)
             for row in tqdm(active, desc="Embedding packets"):
-                url = row.get("Front Photo URL", "")
+                url = str(row.get("Front Photo URL", ""))
                 if not url or "/d/" not in url:
                     continue
                 img_path = tmp / f"{row['ID']}.jpg"
@@ -106,11 +105,11 @@ def main() -> None:
                     continue
                 emb_list.append(_embed(model, preprocess, img_path))
                 index.append({
-                    "id": row["ID"],
-                    "brand": row.get("Brand", ""),
-                    "country": row.get("Country", ""),
-                    "sugar_type": row.get("Sugar Type", ""),
-                    "shape": row.get("Shape", ""),
+                    "id": str(row["ID"]),
+                    "brand": str(row.get("Brand", "")),
+                    "country": str(row.get("Country", "")),
+                    "sugar_type": str(row.get("Sugar Type", "")),
+                    "shape": str(row.get("Shape", "")),
                 })
 
         np.save(EMBEDDINGS_FILE, np.array(emb_list))

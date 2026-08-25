@@ -14,16 +14,18 @@ Missing photos are warned and skipped; the rest of the session still ingests.
 import csv
 import sys
 import uuid
-from datetime import date
+from datetime import datetime, timezone
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent))
-from utils import load_config, get_credentials
-
 import gspread
-from googleapiclient.discovery import build
-from googleapiclient.http import MediaFileUpload
+from googleapiclient.discovery import build  # type: ignore[import-untyped]
+from googleapiclient.http import \
+    MediaFileUpload  # type: ignore[import-untyped]
+from gspread.utils import ValueInputOption
 from tqdm import tqdm
+
+sys.path.insert(0, str(Path(__file__).parent))
+from utils import get_credentials, load_config
 
 
 def _upload_photo(drive, file_path: Path, folder_id: str) -> str:
@@ -66,7 +68,7 @@ def main() -> None:
     with open(metadata_path, newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
 
-    today = date.today().isoformat()
+    today = datetime.now(tz=timezone.utc).date().isoformat()
     new_rows = []
     skipped = 0
 
@@ -99,7 +101,7 @@ def main() -> None:
         ])
 
     if new_rows:
-        ws.append_rows(new_rows, value_input_option="USER_ENTERED")
+        ws.append_rows(new_rows, value_input_option=ValueInputOption.user_entered)
 
     print(f"\nDone — {len(new_rows)} packets added, {skipped} skipped.")
 

@@ -8,9 +8,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from utils import load_config, get_credentials
-
 import gspread
+from utils import get_credentials, load_config
 
 SORT_KEYS = ["Shape", "Sugar Type", "Country", "Brand"]
 

@@ -10,10 +10,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from utils import load_config, get_credentials
-
 import gspread
-from googleapiclient.discovery import build
+from googleapiclient.discovery import build  # type: ignore[import-untyped]
+from utils import get_credentials, load_config
 
 HEADERS = [
     "ID", "Brand", "Country", "Sugar Type", "Shape",
