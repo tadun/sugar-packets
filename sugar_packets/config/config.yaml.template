@@ -15,3 +15,7 @@ google:
 collection:
   photos_dir: photos/processed   # individual crops + metadata.csv sessions
   raw_dir: photos/raw            # original DSLR group shots
+
+gemini:
+  # Get a free API key at https://aistudio.google.com/apikey
+  api_key: ""

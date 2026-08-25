@@ -1,5 +1,6 @@
 {
   "python.defaultInterpreterPath": "${workspaceFolder}/sugar_packets/.venv/bin/python",
+  "python.analysis.extraPaths": ["${workspaceFolder}/sugar_packets/scripts"],
   "python.analysis.diagnosticSeverityOverrides": {
     "reportMissingTypeStubs": "none",
     "reportMissingModuleSource": "none"

@@ -1,0 +1,7 @@
+{
+  "venvPath": "/Users/tadun/Documents/2026/Sugar/sugar_packets",
+  "venv": ".venv",
+  "extraPaths": ["/Users/tadun/Documents/2026/Sugar/sugar_packets/scripts"],
+  "reportMissingTypeStubs": false,
+  "reportMissingModuleSource": false
+}

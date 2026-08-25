@@ -15,9 +15,9 @@ A pipeline for cataloguing, deduplicating, and visually searching a physical sug
 
 | Cycle | Status | Scope |
 | ------- | -------- | ------- |
-| **1 — Foundation** | ✅ Done | Google Sheets schema · bulk ingestion pipeline · DSLR shooting guide |
-| **2 — Deduplication & Sorting** | ✅ Done | CLIP-based duplicate detection · sort by shape / type / country / A–Z |
-| **3 — Mobile Recognition** | 🔜 Next | FastAPI server · Gemini 2.0 Flash · iOS Shortcut |
+| **1 — Foundation** | Done | Google Sheets schema · bulk ingestion pipeline · DSLR shooting guide |
+| **2 — Deduplication & Sorting** | Done | CLIP-based duplicate detection · sort by shape / type / country / A–Z |
+| **3 — Mobile Recognition** | Done | FastAPI server · Gemini 2.0 Flash · iOS Shortcut |
 
 ## Tech Stack
 
@@ -232,8 +232,85 @@ Safe to re-run at any time — the header row is never touched.
 
 ---
 
-## Coming in Cycle 3
+---
 
-- `api/main.py` — FastAPI server: accepts a phone photo, queries Gemini 2.0 Flash, searches the sheet
-- iOS Shortcut — one-tap "do I have this?" from the iPhone camera
-- Hosting guide (local Mac · fly.io free tier)
+## Mobile Recognition
+
+Uses Gemini 2.0 Flash (free tier: 1,500 requests/day) to identify a packet from a phone photo
+and look it up in the collection.
+
+### Mobile Recognition Setup
+
+Add your Gemini API key to `config/config.yaml`:
+
+```yaml
+gemini:
+  api_key: "YOUR_KEY"  # https://aistudio.google.com/apikey
+```
+
+Install Cycle 3 dependencies (if not already done):
+
+```bash
+pip install fastapi "uvicorn[standard]" google-generativeai
+```
+
+### Run the server
+
+```bash
+cd sugar_packets
+source .venv/bin/activate
+uvicorn api.main:app --host 0.0.0.0 --port 8000
+```
+
+Find your Mac's local IP address:
+
+```bash
+ipconfig getifaddr en0
+```
+
+The API is now reachable at `http://<YOUR_MAC_IP>:8000` on your local network.
+
+### API endpoints
+
+| Method | Path | Description |
+| ------ | ---- | ----------- |
+| GET | `/health` | Liveness check |
+| POST | `/lookup` | Base64 photo -> match or "not found" |
+| POST | `/add` | Add a new packet directly to the sheet |
+
+### iOS Shortcut setup
+
+1. Open the **Shortcuts** app on your iPhone
+2. Tap **+** to create a new shortcut, name it `Sugar Lookup`
+3. Add these actions in order:
+
+| Step | Action | Settings |
+| ---- | ------ | -------- |
+| 1 | **Take Photo** | Single photo |
+| 2 | **Encode Media** | Base64, store as `Encoded Image` |
+| 3 | **Make Dictionary** | Key: `image_b64`, Value: `Encoded Image` |
+| 4 | **Get Contents of URL** | URL: `http://<YOUR_MAC_IP>:8000/lookup` · Method: POST · Body: JSON · Content: dictionary from step 3 |
+| 5 | **Get Dictionary Value** | Key: `found`, from step 4 result |
+| 6 | **If** | `found` equals `1` |
+| 7 | (If true) **Get Dictionary Value** | Key: `packet`, then get `brand` and `country` |
+| 8 | (If true) **Show Alert** | `Already in your collection: [brand] ([country])` |
+| 9 | (Otherwise) **Show Alert** | `Not in your collection` |
+
+### Hosting guide
+
+#### Option A — Local Mac (simplest)
+
+Run `uvicorn` as shown above. Both your Mac and iPhone must be on the same Wi-Fi network.
+The shortcut stops working when your Mac is off or asleep.
+
+#### Option B — fly.io free tier (always-on)
+
+```bash
+brew install flyctl
+cd sugar_packets
+fly launch          # follow prompts, choose free tier
+fly secrets set GEMINI_API_KEY=your_key
+fly deploy
+```
+
+Update the Shortcut URL to your fly.io domain (`https://your-app.fly.dev/lookup`).
