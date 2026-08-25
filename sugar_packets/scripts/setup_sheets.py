@@ -22,9 +22,19 @@ HEADERS = [
 ]
 
 
+def _require(value: str, key: str) -> str:
+    if not value or value.strip() in ("", "."):
+        print(f"ERROR: '{key}' is not set in config/config.yaml.")
+        print("       See config/config.yaml.template for instructions.")
+        sys.exit(1)
+    return value
+
+
 def main() -> None:
     config = load_config()
     g = config["google"]
+    _require(g.get("credentials_file", ""), "google.credentials_file")
+    _require(g.get("drive_folder_id", ""), "google.drive_folder_id")
     creds = get_credentials(g["credentials_file"])
 
     gc = gspread.authorize(creds)
