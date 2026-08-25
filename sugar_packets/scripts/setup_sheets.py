@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from utils import load_config, get_credentials
 
 import gspread
+from googleapiclient.discovery import build
 
 HEADERS = [
     "ID", "Brand", "Country", "Sugar Type", "Shape",
@@ -32,7 +33,16 @@ def main() -> None:
         sh = gc.open(g["sheet_name"])
         print(f"Sheet '{g['sheet_name']}' already exists — skipping creation.")
     except gspread.SpreadsheetNotFound:
-        sh = gc.create(g["sheet_name"])
+        # Create the sheet inside the user's Drive folder so it uses the user's
+        # storage quota rather than the service account's (which has none).
+        drive = build("drive", "v3", credentials=creds)
+        file_meta = {
+            "name": g["sheet_name"],
+            "mimeType": "application/vnd.google-apps.spreadsheet",
+            "parents": [g["drive_folder_id"]],
+        }
+        created = drive.files().create(body=file_meta, fields="id").execute()
+        sh = gc.open_by_key(created["id"])
         print(f"Created new sheet: '{g['sheet_name']}'")
 
     ws = sh.sheet1
